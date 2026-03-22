@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Teaching Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 50%, #16213e 100%);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-container.active {
+            display: flex;
+        }
+
+        .login-box {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(100, 200, 255, 0.05) 100%);
+            backdrop-filter: blur(20px);
+            padding: 50px 45px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 40px rgba(100, 200, 255, 0.1);
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(100, 200, 255, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 35px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-title {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #64c8ff 0%, #ff6b35 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .login-subtitle {
+            font-size: 14px;
+            color: #b0b0d0;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #e8e8f0;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.4s ease;
+            font-family: 'Inter', sans-serif;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0e0e0;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-input::placeholder {
+            color: #8090a0;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #64c8ff;
+            box-shadow: 0 0 0 4px rgba(100, 200, 255, 0.15), inset 0 0 10px rgba(100, 200, 255, 0.05);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #64c8ff 0%, #ff6b35 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 8px 24px rgba(100, 200, 255, 0.3);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(100, 200, 255, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            max-width: 1800px;
+            margin: 0 auto;
+            background: #0f0f1e;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            border-right: 1px solid rgba(100, 200, 255, 0.2);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(100, 200, 255, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%);
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #64c8ff 0%, #ff6b35 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .user-menu {
+            position: relative;
+        }
+
+        .user-profile {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #64c8ff 0%, #ff6b35 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(100, 200, 255, 0.3);
+        }
+
+        .user-profile:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(100, 200, 255, 0.4);
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.95) 0%, rgba(22, 33, 62, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            border-radius: 10px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            z-index: 100;
+            min-width: 180px;
+        }
+
+        .dropdown-menu.active {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(100, 200, 255, 0.1);
+            font-size: 13px;
+            color: #c0c0d0;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(100, 200, 255, 0.1);
+            color: #64c8ff;
+        }
+
+        .dropdown-item.logout {
+            color: #ff6b35;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            color: #64c8ff;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .select-dropdown {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0e0e0;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(10px);
+        }
+
+        .select-dropdown:hover {
+            border-color: #64c8ff;
+            background: rgba(100, 200, 255, 0.08);
+        }
+
+        .select-dropdown:focus {
+            outline: none;
+            border-color: #64c8ff;
+            box-shadow: 0 0 0 3px rgba(100, 200, 255, 0.15);
+            background: rgba(100, 200, 255, 0.1);
+        }
+
+        .select-dropdown option {
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%);
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .stats-card:hover {
+            border-color: #64c8ff;
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.15) 0%, rgba(255, 107, 53, 0.08) 100%);
+            box-shadow: 0 4px 16px rgba(100, 200, 255, 0.2);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #a0a0c0;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #64c8ff 0%, #ff6b35 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .bloom-bar {
+            display: flex;
+            gap: 3px;
+            margin-bottom: 8px;
+        }
+
+        .bloom-level {
+            flex: 1;
+            height: 24px;
+            background: rgba(100, 200, 255, 0.1);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .bloom-level.remember { background: linear-gradient(135deg, #ff4444 0%, #ff7777 100%); }
+        .bloom-level.understand { background: linear-gradient(135deg, #ffaa00 0%, #ffcc44 100%); }
+        .bloom-level.apply { background: linear-gradient(135deg, #00cc66 0%, #00ff88 100%); }
+        .bloom-level.analyze { background: linear-gradient(135deg, #00ddff 0%, #00ffff 100%); }
+        .bloom-level.evaluate { background: linear-gradient(135deg, #9944ff 0%, #bb77ff 100%); }
+        .bloom-level.create { background: linear-gradient(135deg, #ff6b35 0%, #ff8844 100%); }
+
+        .history-item {
+            background: rgba(100, 200, 255, 0.05);
+            border: 1px solid rgba(100, 200, 255, 0.15);
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            color: #c0c0d0;
+            transition: all 0.3s ease;
+            border-left: 3px solid rgba(100, 200, 255, 0.3);
+        }
+
+        .history-item:hover {
+            border-left-color: #64c8ff;
+            background: rgba(100, 200, 255, 0.1);
+            box-shadow: 0 2px 8px rgba(100, 200, 255, 0.15);
+            color: #64c8ff;
+        }
+
+        /* Main content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, rgba(26, 26, 46, 0.8) 0%, rgba(22, 33, 62, 0.8) 100%);
+            backdrop-filter: blur(20px);
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(100, 200, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #64c8ff 0%, #ff6b35 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .header-info {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+        }
+
+        .info-badge {
+            background: rgba(100, 200, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #c0c0d0;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .info-badge:hover {
+            background: rgba(100, 200, 255, 0.15);
+            border-color: #64c8ff;
+        }
+
+        .info-badge strong {
+            color: #64c8ff;
+            font-weight: 700;
+        }
+
+        /* Chat area */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+        }
+
+        .chat-message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, #64c8ff 0%, #00ddff 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(100, 200, 255, 0.4);
+        }
+
+        .bot-avatar {
+            background: linear-gradient(135deg, #ff6b35 0%, #ffaa00 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+        }
+
+        .message-content {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.25) 0%, rgba(0, 221, 255, 0.15) 100%);
+            color: #e0e0e0;
+            margin-left: auto;
+            max-width: 65%;
+            box-shadow: 0 4px 16px rgba(100, 200, 255, 0.2);
+            border: 1px solid rgba(100, 200, 255, 0.4);
+        }
+
+        .message-text {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            font-size: 14px;
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .user-message .message-text {
+            color: #e8e8f0;
+        }
+
+        .message-metadata {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(100, 200, 255, 0.2);
+            font-size: 12px;
+        }
+
+        .metadata-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(100, 200, 255, 0.15);
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: #a0d0ff;
+            font-weight: 600;
+        }
+
+        .bloom-badge {
+            background: linear-gradient(135deg, #64c8ff 0%, #00ddff 100%);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 11px;
+            box-shadow: 0 2px 8px rgba(100, 200, 255, 0.3);
+        }
+
+        .analogy-box {
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.15) 0%, rgba(255, 107, 53, 0.1) 100%);
+            color: #e0e0e0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 12px;
+            border-left: 3px solid #64c8ff;
+            border: 1px solid rgba(100, 200, 255, 0.3);
+        }
+
+        .analogy-title {
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #64c8ff;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Input area */
+        .input-area {
+            background: linear-gradient(90deg, rgba(26, 26, 46, 0.9) 0%, rgba(22, 33, 62, 0.9) 100%);
+            backdrop-filter: blur(20px);
+            padding: 20px 30px;
+            border-top: 1px solid rgba(100, 200, 255, 0.2);
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-container {
+            display: flex;
+            flex: 1;
+            gap: 10px;
+        }
+
+        #questionInput {
+            flex: 1;
+            padding: 13px 16px;
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            color: #e0e0e0;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        #questionInput::placeholder {
+            color: #8090a0;
+        }
+
+        #questionInput:focus {
+            outline: none;
+            border-color: #64c8ff;
+            box-shadow: 0 0 0 3px rgba(100, 200, 255, 0.15), inset 0 0 10px rgba(100, 200, 255, 0.05);
+            background: rgba(100, 200, 255, 0.08);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #64c8ff 0%, #ff6b35 100%);
+            color: white;
+            border: none;
+            padding: 13px 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: 0 4px 15px rgba(100, 200, 255, 0.3);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(100, 200, 255, 0.4);
+        }
+
+        .send-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .send-btn.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        /* Right panel */
+        .right-panel {
+            width: 300px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            border-left: 1px solid rgba(100, 200, 255, 0.2);
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-section {
+            border-bottom: 1px solid rgba(100, 200, 255, 0.15);
+            padding-bottom: 15px;
+        }
+
+        .panel-section:last-child {
+            border-bottom: none;
+        }
+
+        .panel-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #64c8ff;
+            font-weight: 800;
+            margin-bottom: 12px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .topic-tag {
+            display: inline-block;
+            background: rgba(100, 200, 255, 0.15);
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            padding: 5px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            margin-right: 6px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #c0d0e0;
+            font-weight: 600;
+        }
+
+        .topic-tag:hover {
+            background: linear-gradient(135deg, #64c8ff 0%, #00ddff 100%);
+            color: white;
+            border-color: #64c8ff;
+            box-shadow: 0 2px 8px rgba(100, 200, 255, 0.3);
+        }
+
+        .analogy-item {
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            border-left: 3px solid #64c8ff;
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            color: #c0c0d0;
+        }
+
+        .analogy-item-title {
+            font-weight: 700;
+            color: #64c8ff;
+            margin-bottom: 5px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(100, 200, 255, 0.2);
+            border-top: 2px solid #64c8ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(100, 200, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #64c8ff 0%, #ff6b35 100%);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #00ddff 0%, #ffaa00 100%);
+        }
+
+        /* Responsive design */
+        @media (max-width: 1200px) {
+            .right-panel {
+                width: 250px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .right-panel {
+                display: none;
+            }
+
+            .sidebar {
+                width: 240px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 300px;
+                order: 2;
+            }
+
+            .main-content {
+                order: 1;
+            }
+
+            .right-panel {
+                display: none;
+            }
+
+            .user-message .message-content {
+                max-width: 100%;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+
+            .chat-area {
+                padding: 20px;
+            }
+
+            .input-area {
+                padding: 15px 20px;
+            }
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #7080a0;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            opacity: 0.6;
+        }
+
+        .empty-state-text {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #c0c0d0;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .empty-state-hint {
+            font-size: 13px;
+            color: #8090a0;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Container -->
+    <div class="login-container active" id="loginContainer">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="login-title">Intelligent Teaching Assistant</div>
+                <div class="login-subtitle">Educational AI Platform</div>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="fullName" class="form-input" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="email" class="form-input" placeholder="Enter your email address" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="login-btn">Login to Platform</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="container" id="mainContainer" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span>📚</span>
+                    <span>Teaching AI</span>
+                </div>
+                <div class="user-menu">
+                    <div class="user-profile" id="userProfile">
+                        <span id="userInitial">U</span>
+                    </div>
+                    <div class="dropdown-menu" id="dropdownMenu">
+                        <div class="dropdown-item" id="profileItem">👤 Profile</div>
+                        <div class="dropdown-item" id="settingsItem">⚙️ Settings</div>
+                        <div class="dropdown-item logout" id="logoutBtn">🚪 Logout</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="section-title">Select Subject</div>
+                <select id="subjectSelect" class="select-dropdown">
+                    <option value="">Loading subjects...</option>
+                </select>
+
+                <div class="section-title">Select Course</div>
+                <select id="courseSelect" class="select-dropdown">
+                    <option value="">Select a subject first</option>
+                </select>
+
+                <div class="section-title">Learning Statistics</div>
+                <div class="stats-card">
+                    <div class="stat-label">Total Questions</div>
+                    <div class="stat-value" id="totalQuestions">0</div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stat-label">Bloom's Distribution</div>
+                    <div class="bloom-bar" id="bloomDistribution"></div>
+                    <div id="bloomLegend" style="font-size: 11px; line-height: 1.8; color: #7f8c8d;"></div>
+                </div>
+
+                <div class="section-title">Recent Questions</div>
+                <div id="historyList" style="max-height: 300px; overflow-y: auto;">
+                    <div style="font-size: 12px; color: #95a5a6;">No history yet</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-title">Intelligent Teaching Assistant</div>
+                <div class="header-info">
+                    <div class="info-badge">
+                        <span>📚 Subject:</span>
+                        <strong id="currentSubject">Select a subject</strong>
+                    </div>
+                    <div class="info-badge">
+                        <span>👤 User:</span>
+                        <strong id="currentUser">User</strong>
+                    </div>
+                    <div class="info-badge">
+                        <span>🤖 Status:</span>
+                        <strong id="systemStatus" style="color: #27ae60;">Ready</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat area -->
+            <div class="chat-area" id="chatArea">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📚</div>
+                    <div class="empty-state-text">Welcome to Teaching Assistant</div>
+                    <div class="empty-state-hint">Select a subject and ask any question to get started. Our AI will provide comprehensive explanations with real-world analogies.</div>
+                </div>
+            </div>
+
+            <!-- Input area -->
+            <div class="input-area">
+                <div class="input-container">
+                    <input 
+                        type="text" 
+                        id="questionInput" 
+                        placeholder="Ask your question here... (e.g., 'Explain binary search', 'What is recursion?')"
+                        autocomplete="off"
+                    />
+                </div>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                    <span>Send</span>
+                    <span id="sendIcon">→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Right panel -->
+        <div class="right-panel">
+            <div class="panel-section">
+                <div class="panel-title">📌 Topics Identified</div>
+                <div id="topicsContainer">
+                    <span style="color: #95a5a6; font-size: 12px;">Ask a question to see topics</span>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-title">💡 Real-World Analogies</div>
+                <div id="analogiesContainer">
+                    <span style="color: #95a5a6; font-size: 12px;">Analogies will appear here</span>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-title">📖 Bloom's Taxonomy</div>
+                <div id="bloomsInfo">
+                    <span style="color: #95a5a6; font-size: 12px;">Cognitive level details</span>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-title">📚 Source Units</div>
+                <div id="sourceUnits">
+                    <span style="color: #95a5a6; font-size: 12px;">Syllabus references</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // Global state
+        let currentSubject = '';
+        let currentCourse = '';
+        let chatHistory = [];
+        let currentUser = null;
+
+        // Initialize
+        $(document).ready(function() {
+            setupLoginListeners();
+            checkUserSession();
+        });
+
+        function checkUserSession() {
+            const user = localStorage.getItem('teachingAssistantUser');
+            if (user) {
+                initializeApp(JSON.parse(user));
+            }
+        }
+
+        function setupLoginListeners() {
+            $('#loginForm').on('submit', handleLogin);
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const fullName = $('#fullName').val().trim();
+            const email = $('#email').val().trim();
+            const password = $('#password').val();
+
+            if (!fullName || !email || !password) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            // Simple validation
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters');
+                return;
+            }
+
+            const user = {
+                name: fullName,
+                email: email,
+                loginTime: new Date().toISOString()
+            };
+
+            localStorage.setItem('teachingAssistantUser', JSON.stringify(user));
+            initializeApp(user);
+        }
+
+        function initializeApp(user) {
+            currentUser = user;
+            
+            // Hide login, show app
+            $('#loginContainer').removeClass('active');
+            $('#mainContainer').show();
+
+            // Set user info
+            $('#currentUser').text(user.name.split(' ')[0]);
+            const initial = user.name.charAt(0).toUpperCase();
+            $('#userInitial').text(initial);
+
+            // Setup user menu
+            setupUserMenu();
+
+            // Load app data
+            loadSubjects();
+            checkSystemHealth();
+            setupEventListeners();
+        }
+
+        function setupUserMenu() {
+            $('#userProfile').click(function(e) {
+                e.stopPropagation();
+                $('#dropdownMenu').toggleClass('active');
+            });
+
+            $(document).click(function() {
+                $('#dropdownMenu').removeClass('active');
+            });
+
+            $('#profileItem').click(function() {
+                alert(`Name: ${currentUser.name}\nEmail: ${currentUser.email}\nLogged in at: ${new Date(currentUser.loginTime).toLocaleString()}`);
+                $('#dropdownMenu').removeClass('active');
+            });
+
+            $('#settingsItem').click(function() {
+                alert('Settings feature coming soon!');
+                $('#dropdownMenu').removeClass('active');
+            });
+
+            $('#logoutBtn').click(function() {
+                if (confirm('Are you sure you want to logout?')) {
+                    localStorage.removeItem('teachingAssistantUser');
+                    logout();
+                }
+            });
+        }
+
+        function logout() {
+            $('#mainContainer').hide();
+            $('#loginContainer').addClass('active');
+            $('#loginForm')[0].reset();
+            currentUser = null;
+        }
+
+        function setupEventListeners() {
+            $('#questionInput').keypress(function(e) {
+                if (e.which == 13 && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            $('#subjectSelect').change(function() {
+                currentSubject = $(this).val();
+                if (currentSubject) {
+                    $('#currentSubject').text(currentSubject);
+                    loadCourses(currentSubject);
+                    loadStats(currentSubject);
+                    loadHistory(currentSubject);
+                }
+            });
+
+            $('#courseSelect').change(function() {
+                currentCourse = $(this).val();
+            });
+        }
+
+        function checkSystemHealth() {
+            $.get('/api/health', function(data) {
+                let status = data.model_loaded && data.rag_ready ? '✓ Online' : '⚠ Loading';
+                $('#systemStatus').text(status);
+            }).fail(function() {
+                $('#systemStatus').text('⚠ Offline');
+            });
+        }
+
+        function loadSubjects() {
+            $.get('/api/subjects', function(data) {
+                let options = '<option value="">Select a subject...</option>';
+                data.subjects.forEach(subject => {
+                    options += `<option value="${subject}">${subject}</option>`;
+                });
+                $('#subjectSelect').html(options);
+            });
+        }
+
+        function loadCourses(subject) {
+            $.get('/api/courses', { subject: subject }, function(data) {
+                let options = '<option value="">All courses</option>';
+                data.courses.forEach(course => {
+                    options += `<option value="${course}">${course}</option>`;
+                });
+                $('#courseSelect').html(options);
+            });
+        }
+
+        function loadStats(subject) {
+            $.get('/api/stats', { subject: subject }, function(data) {
+                $('#totalQuestions').text(data.total_questions || 0);
+                
+                let bloomLevels = ['Remember', 'Understand', 'Apply', 'Analyze', 'Evaluate', 'Create'];
+                let bloomClasses = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
+                let bloomBar = '';
+                let bloomLegend = '';
+                
+                bloomLevels.forEach((level, i) => {
+                    let count = data.bloom_distribution[level] || 0;
+                    bloomBar += `<div class="bloom-level ${bloomClasses[i]}" title="${level}: ${count}">${count > 0 ? count : ''}</div>`;
+                    if (count > 0) {
+                        bloomLegend += `<div>• ${level}: ${count}</div>`;
+                    }
+                });
+                
+                $('#bloomDistribution').html(bloomBar);
+                $('#bloomLegend').html(bloomLegend || '<div style="opacity: 0.6;">No data yet</div>');
+            });
+        }
+
+        function loadHistory(subject) {
+            $.get('/api/history', { subject: subject }, function(data) {
+                let historyHtml = '';
+                data.history.slice(0, 10).forEach(item => {
+                    let question = item.question;
+                    if (question.length > 35) question = question.substring(0, 32) + '...';
+                    historyHtml += `<div class="history-item" title="${item.question}">${question}</div>`;
+                });
+                
+                if (historyHtml) {
+                    $('#historyList').html(historyHtml);
+                } else {
+                    $('#historyList').html('<div style="font-size: 12px; color: #95a5a6;">No history yet</div>');
+                }
+            });
+        }
+
+        function sendMessage() {
+            let question = $('#questionInput').val().trim();
+            
+            if (!question) {
+                alert('Please enter a question');
+                return;
+            }
+
+            if (!currentSubject) {
+                alert('Please select a subject');
+                return;
+            }
+
+            $('#questionInput').val('');
+
+            let chatArea = $('#chatArea');
+            if (chatArea.find('.empty-state').length) {
+                chatArea.html('');
+            }
+
+            chatArea.append(`
+                <div class="chat-message user-message">
+                    <div class="message-avatar user-avatar">👤</div>
+                    <div class="message-content">
+                        <div class="message-text">${escapeHtml(question)}</div>
+                    </div>
+                </div>
+            `);
+
+            let loadingId = 'loading-' + Date.now();
+            chatArea.append(`
+                <div class="chat-message" id="${loadingId}">
+                    <div class="message-avatar bot-avatar">🤖</div>
+                    <div class="message-content">
+                        <div class="message-text">
+                            <span class="loading-spinner"></span> Thinking...
+                        </div>
+                    </div>
+                </div>
+            `);
+
+            chatArea.scrollTop(chatArea[0].scrollHeight);
+
+            $.ajax({
+                type: 'POST',
+                url: '/api/chat',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    question: question,
+                    subject: currentSubject,
+                    course: currentCourse,
+                    user: currentUser.email
+                }),
+                success: function(response) {
+                    $(`#${loadingId}`).remove();
+
+                    let bloomColor = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'][response.bloom_level - 1];
+                    let bloomName = response.bloom_name;
+
+                    let botMessage = `
+                        <div class="chat-message">
+                            <div class="message-avatar bot-avatar">🤖</div>
+                            <div class="message-content">
+                                <div class="message-text">${escapeHtml(response.answer).replace(/\n/g, '<br>')}</div>
+                                <div class="message-metadata">
+                                    <div class="bloom-badge">
+                                        📊 ${bloomName} (${response.bloom_confidence})
+                                    </div>
+                                    <div class="metadata-item">📌 ${response.topics.length} topics</div>
+                                    <div class="metadata-item">💡 ${response.analogies.length} analogies</div>
+                                </div>
+                    `;
+
+                    if (response.analogies && response.analogies.length > 0) {
+                        response.analogies.forEach(analogy => {
+                            botMessage += `
+                                <div class="analogy-box">
+                                    <div class="analogy-title">💡 ${analogy.topic.toUpperCase()}</div>
+                                    <div><strong>Analogy:</strong> ${analogy.analogy}</div>
+                                    <div><strong>Example:</strong> ${analogy.example}</div>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    botMessage += `</div></div>`;
+                    chatArea.append(botMessage);
+
+                    updateRightPanel(response);
+
+                    loadStats(currentSubject);
+                    loadHistory(currentSubject);
+
+                    chatArea.scrollTop(chatArea[0].scrollHeight);
+                },
+                error: function(xhr) {
+                    $(`#${loadingId}`).remove();
+                    
+                    let errorMsg = 'Error processing query';
+                    if (xhr.responseJSON && xhr.responseJSON.error) {
+                        errorMsg = xhr.responseJSON.error;
+                    }
+
+                    chatArea.append(`
+                        <div class="chat-message">
+                            <div class="message-avatar bot-avatar">🤖</div>
+                            <div class="message-content">
+                                <div class="message-text" style="color: #e74c3c;">❌ ${errorMsg}</div>
+                            </div>
+                        </div>
+                    `);
+                    
+                    chatArea.scrollTop(chatArea[0].scrollHeight);
+                }
+            });
+        }
+
+        function updateRightPanel(response) {
+            let topicsHtml = '';
+            if (response.topics && response.topics.length > 0) {
+                response.topics.forEach(topic => {
+                    topicsHtml += `<span class="topic-tag">${topic}</span>`;
+                });
+            } else {
+                topicsHtml = '<span style="color: #95a5a6; font-size: 12px;">No specific topics identified</span>';
+            }
+            $('#topicsContainer').html(topicsHtml);
+
+            let analogiesHtml = '';
+            if (response.analogies && response.analogies.length > 0) {
+                response.analogies.forEach(analogy => {
+                    analogiesHtml += `
+                        <div class="analogy-item">
+                            <div class="analogy-item-title">${analogy.topic}</div>
+                            <div><strong>Analogy:</strong> ${analogy.analogy}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                analogiesHtml = '<span style="color: #95a5a6; font-size: 12px;">No analogies found</span>';
+            }
+            $('#analogiesContainer').html(analogiesHtml);
+
+            let bloomColor = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'][response.bloom_level - 1];
+            let bloomsInfoHtml = `
+                <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; border-left: 3px solid #2a5298;">
+                    <div style="font-weight: 600; color: #1e3c72;">${response.bloom_name}</div>
+                    <div style="font-size: 12px; color: #7f8c8d; margin-top: 4px;">Level ${response.bloom_level}/6</div>
+                    <div style="font-size: 12px; color: #7f8c8d;">Confidence: ${response.bloom_confidence}</div>
+                </div>
+            `;
+            $('#bloomsInfo').html(bloomsInfoHtml);
+
+            let sourceHtml = '';
+            if (response.source_units && response.source_units.length > 0) {
+                response.source_units.forEach(unit => {
+                    sourceHtml += `<div class="topic-tag">${unit}</div>`;
+                });
+            } else {
+                sourceHtml = '<span style="color: #95a5a6; font-size: 12px;">No sources available</span>';
+            }
+            $('#sourceUnits').html(sourceHtml);
+        }
+
+        function escapeHtml(text) {
+            let map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
